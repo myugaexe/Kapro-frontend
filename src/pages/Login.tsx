@@ -15,7 +15,7 @@ type Isian = z.infer<typeof skema>
 export default function Login() {
   const { user, login } = useAuth()
   const nav = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/katalog'
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
   const [umum, setUmum] = useState('')
   const {
     register,

@@ -94,16 +94,17 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Impor CSV mitra / kelompok / anggota (koordinator, idempoten, parsial)
-         * @description Header CSV: mitra `kode_mitra,nama,kontak_email`; kelompok `kode_kelompok,nama,pembimbing`;
-         *     anggota `kode_kelompok,nrp,nama[,angkatan]`. Baris salah dilaporkan di `data.gagal`, baris lain tetap disimpan.
+         * Impor CSV dosen / mitra / kelompok / anggota / proyek (koordinator, idempoten, parsial)
+         * @description Header CSV: dosen `kode_dosen,nama[,email]`; mitra `kode_mitra,nama,kontak_email`; kelompok `kode_kelompok,nama,pembimbing`;
+         *     anggota `kode_kelompok,nrp,nama[,angkatan]`; proyek `kode_proyek,kode_mitra,judul,deskripsi,teknologi[,kuota_kelompok]`
+         *     (teknologi dipisah titik koma, kuota 1–3, proyek langsung terbit). Urutan: dosen, mitra, kelompok, anggota, proyek. Baris salah dilaporkan di `data.gagal`, baris lain tetap disimpan.
          */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    jenis: "mitra" | "kelompok" | "anggota";
+                    jenis: "dosen" | "mitra" | "kelompok" | "anggota" | "proyek";
                 };
                 cookie?: never;
             };
@@ -1035,7 +1036,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ekspor CSV penugasan berlaku (kode_kelompok,kode_proyek) */
+        /**
+         * Ekspor CSV penugasan berlaku (kode_kelompok,kode_proyek)
+         * @description Memuat penugasan yang berlaku, yaitu berstatus `draf` dan `diumumkan`; penugasan `dibatalkan` tidak ikut.
+         *     Urut `kode_kelompok`, tanpa baris header tambahan selain `kode_kelompok,kode_proyek`.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1131,7 +1136,7 @@ export interface components {
             deskripsi?: string;
             teknologi?: string[];
             /**
-             * @description Kuota proyek tetap 1 kelompok; nilai selain 1 ditolak 422 VALIDASI_GAGAL
+             * @description Kuota 1–3 kelompok (bawaan 1); di luar rentang ditolak 422 VALIDASI_GAGAL
              * @default 1
              */
             kuota_kelompok: number;
@@ -1224,6 +1229,16 @@ export interface components {
             data?: {
                 /** @example ok */
                 status?: string;
+                database?: {
+                    /** @example ok */
+                    status?: string;
+                    /** @example 12 */
+                    latency_ms?: number;
+                };
+                /** @example 145 */
+                uptime_seconds?: number;
+                /** Format: date-time */
+                timestamp?: string;
             };
         };
         LoginResponse: components["schemas"]["Envelope"] & {

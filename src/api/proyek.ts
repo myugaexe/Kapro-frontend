@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Proyek } from './types'
+import type { Proyek, StatusProyek } from './types'
 
 export type Urut = 'terbaru' | 'judul' | 'sisa_kuota'
 
@@ -30,3 +30,31 @@ export const getProyek = (p: ProyekQuery, signal?: AbortSignal) =>
 
 export const getProyekDetail = (kode: string, signal?: AbortSignal) =>
   api<Proyek>(`/api/v1/proyek/${encodeURIComponent(kode)}`, { signal })
+
+// ---- Mitra & koordinator: siklus hidup proyek ----
+
+export type ProyekInput = {
+  judul?: string
+  deskripsi?: string
+  teknologi?: string[]
+  kuota_kelompok?: number
+}
+
+export type AksiProyek = 'ajukan' | 'tutup' | 'terbitkan' | 'tolak'
+
+export const buatProyek = (body: ProyekInput) =>
+  api<Proyek>('/api/v1/proyek', { method: 'POST', body: JSON.stringify(body) })
+
+export const ubahProyek = (kode: string, body: ProyekInput) =>
+  api<Proyek>(`/api/v1/proyek/${encodeURIComponent(kode)}`, { method: 'PATCH', body: JSON.stringify(body) })
+
+export const aksiProyek = (kode: string, aksi: AksiProyek, alasan?: string) =>
+  api<Proyek>(`/api/v1/proyek/${encodeURIComponent(kode)}/${aksi}`, {
+    method: 'POST',
+    body: alasan ? JSON.stringify({ alasan }) : undefined,
+  })
+
+export const getProyekSaya = (signal?: AbortSignal) => api<Proyek[]>('/api/v1/proyek-saya', { signal })
+
+export const getModerasi = (status: StatusProyek, signal?: AbortSignal) =>
+  api<Proyek[]>(`/api/v1/moderasi/proyek?status=${status}`, { signal })

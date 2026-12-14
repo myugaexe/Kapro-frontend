@@ -40,3 +40,22 @@ export function useDebounced<T>(value: T, ms: number): T {
   }, [value, ms])
   return v
 }
+
+// Menjalankan aksi (tombol/formulir) sambil menyimpan keadaan sibuk dan galat terakhir.
+export function useAksi() {
+  const [sibuk, setSibuk] = useState(false)
+  const [galat, setGalat] = useState<ApiError | null>(null)
+  const jalankan = async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
+    setSibuk(true)
+    setGalat(null)
+    try {
+      return await fn()
+    } catch (e) {
+      setGalat(e instanceof ApiError ? e : new ApiError(0, 'KESALAHAN_SERVER', 'Terjadi kesalahan tak terduga.'))
+      return undefined
+    } finally {
+      setSibuk(false)
+    }
+  }
+  return { sibuk, galat, setGalat, jalankan }
+}
