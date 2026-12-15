@@ -1,6 +1,32 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
+const MENU: Record<string, { to: string; label: string }[]> = {
+  mahasiswa: [
+    { to: '/katalog', label: 'Katalog proyek' },
+    { to: '/kelompok-saya', label: 'Kelompok saya' },
+  ],
+  dosen: [
+    { to: '/katalog', label: 'Katalog proyek' },
+    { to: '/bimbingan', label: 'Penugasan bimbingan' },
+  ],
+  mitra: [
+    { to: '/katalog', label: 'Katalog proyek' },
+    { to: '/proyek-saya', label: 'Proyek saya' },
+  ],
+  koordinator: [
+    { to: '/katalog', label: 'Katalog' },
+    { to: '/moderasi', label: 'Moderasi' },
+    { to: '/penugasan', label: 'Penugasan' },
+    { to: '/riwayat', label: 'Riwayat' },
+    { to: '/rekap', label: 'Rekap' },
+    { to: '/impor', label: 'Impor' },
+  ],
+}
+
+export const berandaPeran = (peran?: string) =>
+  peran === 'koordinator' ? '/moderasi' : peran === 'mitra' ? '/proyek-saya' : '/katalog'
+
 export default function Layout() {
   const { user, logout } = useAuth()
   return (
@@ -9,7 +35,11 @@ export default function Layout() {
         <div className="topbar-in">
           <span className="brand">KaPro</span>
           <nav aria-label="Menu utama">
-            <NavLink to="/katalog">Katalog proyek</NavLink>
+            {(MENU[user?.peran ?? ''] ?? MENU.mahasiswa).map((m) => (
+              <NavLink key={m.to} to={m.to}>
+                {m.label}
+              </NavLink>
+            ))}
           </nav>
           <div className="who">
             <span>
