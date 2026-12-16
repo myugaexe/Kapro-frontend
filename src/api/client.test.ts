@@ -43,6 +43,7 @@ describe('api()', () => {
     await api('/api/v1/proyek').catch(() => {})
     expect(getToken()).toBeNull()
     expect(window.location.hash).toBe('#/login')
+    expect(sessionStorage.getItem('kapro_sesi_berakhir')).toBe('1')
   })
 
   it('401 saat login (kredensial salah) tidak menghapus sesi lain', async () => {

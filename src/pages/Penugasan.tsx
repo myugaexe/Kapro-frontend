@@ -13,12 +13,16 @@ const waktu = (s: string) => new Date(s).toLocaleString('id-ID', { dateStyle: 'm
 
 export default function Penugasan() {
   const [filter, setFilter] = useState<StatusPenugasan | ''>('')
-  const [versi, setVersi] = useState(0)
-  const muatUlang = () => setVersi((v) => v + 1)
 
-  const daftar = useApi((s) => getPenugasan(filter || undefined, s), [filter, versi])
-  const kelompok = useApi((s) => getKelompokBelumDitugaskan(s), [versi])
-  const proyek = useApi((s) => getProyekBersisa(s), [versi])
+  const daftar = useApi((s) => getPenugasan(filter || undefined, s), [filter])
+  const kelompok = useApi((s) => getKelompokBelumDitugaskan(s), [])
+  const proyek = useApi((s) => getProyekBersisa(s), [])
+  // Menyegarkan ketiga daftar di tempat (tanpa 'Memuat…'), sehingga pilihan dan pesan galat tetap terlihat.
+  const muatUlang = () => {
+    daftar.reload()
+    kelompok.reload()
+    proyek.reload()
+  }
   const pilihanProyek = proyek.status === 'ok' ? proyek.data : []
 
   return (
@@ -87,7 +91,16 @@ function FormTugaskan({ kelompok, proyek, onBerubah }: { kelompok: { kode_kelomp
   const kirim = async (e: FormEvent) => {
     e.preventDefault()
     setOk('')
-    const r = await jalankan(() => tugaskan(klp, prj))
+    // 409 (kuota habis, kelompok sudah ditugaskan, dll.): muat ulang daftar; kelompok tetap terpilih, proyek dikosongkan.
+    const r = await jalankan(
+      () => tugaskan(klp, prj),
+      (e) => {
+        if (e.status === 409) {
+          setPrj('')
+          onBerubah()
+        }
+      },
+    )
     if (r) {
       setOk(`${klp} ditugaskan ke ${prj} (draf). Sisa kuota proyek: ${r.data.sisa_kuota}.`)
       setKlp('')
@@ -269,7 +282,7 @@ function BarisPenugasan({ p, proyek, onBerubah }: { p: PenugasanDetail; proyek: 
                 tombol="Pindahkan"
                 sibuk={sibuk}
                 onBatal={tutup}
-                onKirim={async (alasan) => tujuan && selesai(await jalankan(() => pindah(p.id, tujuan, alasan)))}
+                onKirim={async (alasan) => tujuan && selesai(await jalankan(() => pindah(p.id, tujuan, alasan), (e) => e.status === 409 && onBerubah()))}
               >
                 <label>
                   Proyek tujuan
@@ -292,7 +305,7 @@ function BarisPenugasan({ p, proyek, onBerubah }: { p: PenugasanDetail; proyek: 
                 tombol="Batalkan penugasan"
                 sibuk={sibuk}
                 onBatal={tutup}
-                onKirim={async (alasan) => selesai(await jalankan(() => batal(p.id, alasan)))}
+                onKirim={async (alasan) => selesai(await jalankan(() => batal(p.id, alasan), (e) => e.status === 409 && onBerubah()))}
               />
             )}
             {mode === 'riwayat' && <RiwayatSatu id={p.id} />}

@@ -15,7 +15,6 @@ const MENU: Record<string, { to: string; label: string }[]> = {
     { to: '/proyek-saya', label: 'Proyek saya' },
   ],
   koordinator: [
-    { to: '/katalog', label: 'Katalog' },
     { to: '/moderasi', label: 'Moderasi' },
     { to: '/penugasan', label: 'Penugasan' },
     { to: '/riwayat', label: 'Riwayat' },
@@ -28,7 +27,7 @@ export const berandaPeran = (peran?: string) =>
   peran === 'koordinator' ? '/moderasi' : peran === 'mitra' ? '/proyek-saya' : '/katalog'
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user, logout } = useAuth() 
   return (
     <>
       <header className="topbar">

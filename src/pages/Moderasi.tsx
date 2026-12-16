@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ApiError } from '../api/client'
 import { aksiProyek, getModerasi } from '../api/proyek'
 import type { Proyek, StatusProyek } from '../api/types'
 import AlasanForm from '../components/AlasanForm'
@@ -18,6 +19,8 @@ const TAB: { status: StatusProyek; label: string }[] = [
 export default function Moderasi() {
   const [status, setStatus] = useState<StatusProyek>('diajukan')
   const res = useApi((s) => getModerasi(status, s), [status])
+  // Pesan 409 ditaruh di halaman agar tetap terlihat walau kartunya hilang dari daftar setelah dimuat ulang.
+  const [konflik, setKonflik] = useState<ApiError | null>(null)
 
   return (
     <>
@@ -30,13 +33,17 @@ export default function Moderasi() {
             role="tab"
             aria-selected={status === t.status}
             className={`tab ${status === t.status ? 'tab-on' : ''}`}
-            onClick={() => setStatus(t.status)}
+            onClick={() => {
+              setStatus(t.status)
+              setKonflik(null)
+            }}
           >
             {t.label}
           </button>
         ))}
       </div>
 
+      {konflik && <ErrorBox error={konflik} catatan="Daftar sudah dimuat ulang. Periksa status terbaru proyek." />}
       {res.status === 'loading' && <p className="muted">Memuat…</p>}
       {res.status === 'error' && <ErrorBox error={res.error} onRetry={res.reload} />}
       {res.status === 'ok' && res.data.length === 0 && (
@@ -48,7 +55,18 @@ export default function Moderasi() {
       {res.status === 'ok' && (
         <div className="daftar">
           {res.data.map((p) => (
-            <KartuModerasi key={p.kode_proyek} p={p} onBerubah={res.reload} />
+            <KartuModerasi
+              key={p.kode_proyek}
+              p={p}
+              onBerubah={() => {
+                setKonflik(null)
+                res.reload()
+              }}
+              onKonflik={(e) => {
+                setKonflik(e)
+                res.reload()
+              }}
+            />
           ))}
         </div>
       )}
@@ -56,7 +74,7 @@ export default function Moderasi() {
   )
 }
 
-function KartuModerasi({ p, onBerubah }: { p: Proyek; onBerubah: () => void }) {
+function KartuModerasi({ p, onBerubah, onKonflik }: { p: Proyek; onBerubah: () => void; onKonflik: (e: ApiError) => void }) {
   const { sibuk, galat, jalankan } = useAksi()
   const [tolak, setTolak] = useState(false)
   const selesai = (r: unknown) => r !== undefined && onBerubah()
@@ -90,7 +108,7 @@ function KartuModerasi({ p, onBerubah }: { p: Proyek; onBerubah: () => void }) {
             type="button"
             className="btn btn-primary"
             disabled={sibuk}
-            onClick={async () => selesai(await jalankan(() => aksiProyek(p.kode_proyek, 'terbitkan')))}
+            onClick={async () => selesai(await jalankan(() => aksiProyek(p.kode_proyek, 'terbitkan'), (e) => e.status === 409 && onKonflik(e)))}
           >
             Terbitkan
           </button>
@@ -105,10 +123,10 @@ function KartuModerasi({ p, onBerubah }: { p: Proyek; onBerubah: () => void }) {
           tombol="Kembalikan"
           sibuk={sibuk}
           onBatal={() => setTolak(false)}
-          onKirim={async (alasan) => selesai(await jalankan(() => aksiProyek(p.kode_proyek, 'tolak', alasan)))}
+          onKirim={async (alasan) => selesai(await jalankan(() => aksiProyek(p.kode_proyek, 'tolak', alasan), (e) => e.status === 409 && onKonflik(e)))}
         />
       )}
-      {galat && <ErrorBox error={galat} />}
+      {galat && galat.status !== 409 && <ErrorBox error={galat} />}
     </article>
   )
 }

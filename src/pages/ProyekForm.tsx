@@ -7,7 +7,7 @@ import { ApiError } from '../api/client'
 import { buatProyek, getProyekDetail, ubahProyek } from '../api/proyek'
 import ErrorBox from '../components/ErrorBox'
 
-// Aturan sama dengan backend (proyek/dto.go): judul 5–200, deskripsi 20–5000, teknologi 1–10 butir, kuota 1–3.
+// Aturan sama dengan backend (proyek/dto.go): judul 5–200, deskripsi 20–5000, teknologi 1–10 butir. Kuota tetap 1 kelompok per proyek, jadi tidak diisi (server memakai bawaan 1).
 const pecah = (s: string) => Array.from(new Set(s.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)))
 
 const skema = z.object({
@@ -17,7 +17,6 @@ const skema = z.object({
     .string()
     .refine((s) => pecah(s).length >= 1 && pecah(s).length <= 10, 'Isi 1–10 teknologi, pisahkan dengan koma')
     .refine((s) => pecah(s).every((t) => t.length <= 40), 'Tiap teknologi maksimal 40 karakter'),
-  kuota_kelompok: z.coerce.number().int().min(1).max(3),
 })
 type Isian = z.infer<typeof skema>
 
@@ -35,7 +34,7 @@ export default function ProyekForm() {
     formState: { errors, isSubmitting },
   } = useForm<Isian>({
     resolver: zodResolver(skema),
-    defaultValues: { judul: '', deskripsi: '', teknologi: '', kuota_kelompok: 1 },
+    defaultValues: { judul: '', deskripsi: '', teknologi: '' },
   })
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export default function ProyekForm() {
           judul: data.judul,
           deskripsi: data.deskripsi ?? '',
           teknologi: data.teknologi.join(', '),
-          kuota_kelompok: data.kuota_kelompok ?? 1,
         })
         setMemuat(false)
       },
@@ -105,13 +103,7 @@ export default function ProyekForm() {
             <input id="teknologi" placeholder="go, postgresql, react" {...kolom('teknologi')} />
             {errors.teknologi && <p className="field-error">{errors.teknologi.message}</p>}
 
-            <label htmlFor="kuota">Kuota kelompok</label>
-            <select id="kuota" {...kolom('kuota_kelompok')}>
-              <option value={1}>1 kelompok</option>
-              <option value={2}>2 kelompok</option>
-              <option value={3}>3 kelompok</option>
-            </select>
-            {errors.kuota_kelompok && <p className="field-error">{errors.kuota_kelompok.message}</p>}
+            <p className="muted">Setiap proyek dipegang satu kelompok.</p>
 
             {galat && <ErrorBox error={galat} />}
             <div className="aksi">

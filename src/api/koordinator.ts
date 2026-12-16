@@ -1,4 +1,4 @@
-import { ApiError, api, getToken, type RowError } from './client'
+import { ApiError, api, getToken, sesiBerakhir, type RowError } from './client'
 import type { Kelompok, Proyek } from './types'
 
 export type JenisImpor = 'dosen' | 'mitra' | 'kelompok' | 'anggota' | 'proyek'
@@ -25,12 +25,15 @@ export async function unduhEksporPenugasan() {
   })
   if (!res.ok) {
     const body = await res.json().catch(() => null)
+    if (res.status === 401) sesiBerakhir()
     throw new ApiError(res.status, body?.error?.code ?? 'KESALAHAN_SERVER', body?.message ?? 'Ekspor gagal')
   }
   const url = URL.createObjectURL(await res.blob())
   const a = document.createElement('a')
   a.href = url
   a.download = 'penugasan.csv'
+  document.body.appendChild(a)
   a.click()
+  a.remove()
   URL.revokeObjectURL(url)
 }

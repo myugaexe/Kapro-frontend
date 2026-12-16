@@ -26,6 +26,15 @@ export class ApiError extends Error {
   }
 }
 
+// Sesi berakhir (401): hapus sesi, tandai agar halaman login menampilkan alasannya, lalu ke /login.
+export function sesiBerakhir() {
+  setToken(null)
+  sessionStorage.removeItem('kapro_user')
+  sessionStorage.setItem('kapro_sesi_berakhir', '1')
+  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+  window.location.hash = '#/login'
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
   const headers = new Headers(init.headers)
   const token = getToken()
@@ -44,12 +53,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<ApiR
   if (res.ok && body?.success) return { data: body.data as T, meta: body.meta as Meta | undefined }
 
   // 401 selain dari halaman login: sesi berakhir -> hapus token dan kembali ke /login.
-  if (res.status === 401 && path !== '/api/v1/auth/login') {
-    setToken(null)
-    sessionStorage.removeItem('kapro_user')
-    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
-    window.location.hash = '#/login'
-  }
+  if (res.status === 401 && path !== '/api/v1/auth/login') sesiBerakhir()
 
   throw new ApiError(
     res.status,

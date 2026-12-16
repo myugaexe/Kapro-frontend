@@ -43,7 +43,9 @@ function BarisProyek({ p, onBerubah }: { p: Proyek; onBerubah: () => void }) {
   const ditugaskan = p.status === 'terbit' || p.status === 'penuh'
 
   const aksi = async (a: 'ajukan' | 'tutup') => {
-    if ((await jalankan(() => aksiProyek(p.kode_proyek, a))) !== undefined) onBerubah()
+    // 409 (mis. status sudah berubah): data dimuat ulang agar tombol sesuai status terbaru.
+    const r = await jalankan(() => aksiProyek(p.kode_proyek, a), (e) => e.status === 409 && onBerubah())
+    if (r !== undefined) onBerubah()
   }
 
   return (

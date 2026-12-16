@@ -17,6 +17,12 @@ export default function Login() {
   const nav = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
   const [umum, setUmum] = useState('')
+  // Penanda dipasang klien API saat server membalas 401; dibaca sekali lalu dihapus.
+  const [berakhir] = useState(() => {
+    const v = sessionStorage.getItem('kapro_sesi_berakhir') === '1'
+    sessionStorage.removeItem('kapro_sesi_berakhir')
+    return v
+  })
   const {
     register,
     handleSubmit,
@@ -47,6 +53,12 @@ export default function Login() {
       <form className="card login" onSubmit={handleSubmit(onSubmit)} noValidate>
         <h1>Masuk ke KaPro</h1>
         <p className="muted">Katalog proyek mitra dan penugasan kelompok capstone.</p>
+
+        {berakhir && (
+          <div className="notice" role="status">
+            Sesi Anda berakhir. Silakan masuk kembali.
+          </div>
+        )}
 
         <label htmlFor="username">Username</label>
         <input id="username" autoComplete="username" aria-invalid={!!errors.username} {...register('username')} />
