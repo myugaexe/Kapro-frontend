@@ -1,5 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import logoIkon from '../assets/logo-ikon.png'
+
+const LABEL_PERAN: Record<string, string> = {
+  mahasiswa: 'Mahasiswa',
+  dosen: 'Dosen',
+  mitra: 'Mitra',
+  koordinator: 'Koordinator',
+}
 
 const MENU: Record<string, { to: string; label: string }[]> = {
   mahasiswa: [
@@ -27,12 +35,18 @@ export const berandaPeran = (peran?: string) =>
   peran === 'koordinator' ? '/moderasi' : peran === 'mitra' ? '/proyek-saya' : '/katalog'
 
 export default function Layout() {
-  const { user, logout } = useAuth() 
+  const { user, logout } = useAuth()
   return (
     <>
       <header className="topbar">
         <div className="topbar-in">
-          <span className="brand">KaPro</span>
+          <span className="brand">
+            <img src={logoIkon} alt="" width={38} height={38} />
+            <span className="brand-teks">
+              <strong>KaPro</strong>
+              <small>Capstone Project</small>
+            </span>
+          </span>
           <nav aria-label="Menu utama">
             {(MENU[user?.peran ?? ''] ?? MENU.mahasiswa).map((m) => (
               <NavLink key={m.to} to={m.to}>
@@ -42,7 +56,7 @@ export default function Layout() {
           </nav>
           <div className="who">
             <span>
-              {user?.nama} <span className="muted">({user?.peran})</span>
+              {user?.nama} <span className="peran-chip">{LABEL_PERAN[user?.peran ?? ''] ?? user?.peran}</span>
             </span>
             <button type="button" className="btn btn-quiet" onClick={logout}>
               Keluar

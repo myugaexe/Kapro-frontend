@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import logoPenuh from '../assets/logo-penuh.png'
 
 const skema = z.object({
   username: z.string().trim().min(1, 'Isi username (NRP, kode dosen, kode mitra, atau koordinator)'),
@@ -50,7 +51,9 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
+      <p className="login-judul">Katalog Proyek Mitra dan Penugasan Kelompok</p>
       <form className="card login" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <img className="login-logo" src={logoPenuh} alt="Capstone Project: Innovate, Collaborate, Create" />
         <h1>Masuk ke KaPro</h1>
         <p className="muted">Katalog proyek mitra dan penugasan kelompok capstone.</p>
 

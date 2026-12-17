@@ -1,11 +1,11 @@
 :root {
-  --ink: #1d2733;
-  --muted: #5b6775;
-  --bg: #eef1f4;
+  --ink: #14202e;
+  --muted: #51606f;
+  --bg: #eef3f8;
   --surface: #ffffff;
-  --line: #d5dbe2;
-  --accent: #0b5f73;
-  --accent-soft: #dcecef;
+  --line: #d3dce6;
+  --accent: #17386b;
+  --accent-soft: #e3ecf7;
   --warn-bg: #fff3dc;
   --warn: #7a4a00;
   --danger: #a3261c;
@@ -161,4 +161,85 @@ textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(-
   .grid-2 { grid-template-columns: 1fr; }
   .tabel { display: block; overflow-x: auto; }
   .baris-kepala { flex-direction: column; }
+}
+
+/* ---- Tema formal: navy, biru, dan emas dari logo Capstone Project ---- */
+:root {
+  --navy: #102848;
+  --blue: #60a8c8;
+  --gold: #d9a04a;
+  --link: #1f6f9a;
+  --panel: #f3f7fb;
+  --shadow: 0 1px 2px rgba(16, 40, 72, .06), 0 2px 8px rgba(16, 40, 72, .05);
+}
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+.topbar { border-bottom: 3px solid var(--navy); box-shadow: var(--shadow); }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--navy); line-height: 1.1; }
+.brand img { width: 38px; height: 38px; display: block; }
+.brand-teks { display: flex; flex-direction: column; }
+.brand-teks strong { font-size: 1.1rem; }
+.brand-teks small { font-size: .66rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.topbar nav a { color: var(--navy); font-weight: 500; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; }
+.topbar nav a:hover { background: var(--accent-soft); }
+.topbar nav a.active { background: var(--accent-soft); color: var(--navy); border-bottom-color: var(--gold); font-weight: 600; }
+.peran-chip { font-size: .72rem; font-weight: 600; padding: .12rem .6rem; border-radius: 99px; background: var(--navy); color: #fff; margin-left: .4rem; }
+
+.page h1 { color: var(--navy); }
+.page h1::after { content: ""; display: block; width: 44px; height: 3px; margin-top: .4rem; background: var(--gold); border-radius: 2px; }
+.toolbar h1::after { margin-bottom: .25rem; }
+h2, h3 { color: var(--navy); }
+
+.card { box-shadow: var(--shadow); }
+.btn { border-color: var(--navy); color: var(--navy); }
+.btn:hover:not(:disabled) { background: var(--accent-soft); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--navy); border-color: var(--navy); }
+.btn-danger { color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #8a1f17; }
+.btn-quiet { color: var(--link); }
+input, select, textarea { border-color: #8fa1b5; }
+input:focus, select:focus, textarea:focus { border-color: var(--link); box-shadow: 0 0 0 3px rgba(96, 168, 200, .35); }
+label, legend { color: var(--navy); }
+
+.tabel th { background: var(--panel); color: var(--navy); }
+.tabel tbody tr:hover { background: #f7fafd; }
+.panel { background: var(--panel); }
+.tags li { background: var(--panel); color: var(--navy); }
+.chip { border-color: #8fa1b5; color: var(--navy); }
+.chip-on { color: #fff; }
+.kuota-angka { color: var(--navy); }
+.kuota-penuh .kuota-angka { color: var(--danger); }
+.badge { background: var(--accent-soft); color: var(--navy); }
+
+.notice { border-left: 4px solid var(--gold); }
+.notice-ok { border-left-color: var(--blue); }
+.notice-danger { border-left-color: var(--danger); }
+
+/* Halaman login: pita navy di atas, kartu putih dengan logo */
+.login-wrap {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-height: 100vh; padding: 2.5rem 1rem 2rem;
+  background: linear-gradient(var(--navy) 0, var(--navy) 230px, var(--bg) 230px);
+}
+.login-judul { color: #fff; text-align: center; margin: 0 0 1.25rem; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; }
+.login { max-width: 420px; padding: 1.5rem; border-top: 4px solid var(--gold); box-shadow: 0 8px 28px rgba(16, 40, 72, .18); }
+.login-logo { display: block; width: min(300px, 100%); height: auto; margin: 0 auto 1rem; }
+.login h1 { color: var(--navy); }
+
+/* Perapian: judul kartu tanpa garis bawah, jarak label filter */
+.proyek h3 a { color: var(--navy); text-decoration: none; }
+.proyek h3 a:hover { color: var(--link); text-decoration: underline; }
+.filter fieldset legend { margin-top: .9rem; }
+.filter > label:first-child { margin-top: 0; }
+.daftar > .card, .daftar > .card + .card { margin-bottom: 0; }
+
+/* Ponsel: menu satu baris sendiri yang bisa digulir, tidak terpecah per kata */
+.topbar nav a { white-space: nowrap; }
+.filter fieldset { margin-top: .9rem; }
+@media (max-width: 800px) {
+  .topbar-in { gap: .6rem 1rem; }
+  .topbar nav { order: 3; width: 100%; flex: none; display: flex; gap: .25rem; overflow-x: auto; }
+  .who { margin-left: auto; }
 }
